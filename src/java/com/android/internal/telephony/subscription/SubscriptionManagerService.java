@@ -3379,7 +3379,11 @@ public class SubscriptionManagerService extends ISub.Stub {
     @Override
     @RequiresPermission(Manifest.permission.READ_PRIVILEGED_PHONE_STATE)
     public int[] getActiveSubIdList(boolean visibleOnly) {
-        enforcePermissions("getActiveSubIdList", Manifest.permission.READ_PRIVILEGED_PHONE_STATE);
+        // Also accept READ_PHONE_STATE for GmsCompat: GMS Core needs subscription IDs for
+        // RCS provisioning but only has READ_PHONE_STATE (not the privileged variant).
+        enforcePermissions("getActiveSubIdList",
+                Manifest.permission.READ_PRIVILEGED_PHONE_STATE,
+                Manifest.permission.READ_PHONE_STATE);
 
         if (!mContext.getResources().getBoolean(
                     com.android.internal.R.bool.config_force_phone_globals_creation)) {
