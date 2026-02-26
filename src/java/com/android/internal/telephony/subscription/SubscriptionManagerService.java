@@ -3899,10 +3899,14 @@ public class SubscriptionManagerService extends ISub.Stub {
     })
     public String getPhoneNumber(int subId, @PhoneNumberSource int source,
             @NonNull String callingPackage, @Nullable String callingFeatureId /* unused */) {
+        // Also accept READ_PHONE_STATE for GmsCompat: GMS Core calls getPhoneNumber()
+        // during early boot (constellation.EventManager) before GmsCompat config is loaded,
+        // so the client-side stub can't intercept the SecurityException.
         TelephonyPermissions.enforceAnyPermissionGrantedOrCarrierPrivileges(
                 mContext, subId, Binder.getCallingUid(), "getPhoneNumber",
                 Manifest.permission.READ_PHONE_NUMBERS,
-                Manifest.permission.READ_PRIVILEGED_PHONE_STATE);
+                Manifest.permission.READ_PRIVILEGED_PHONE_STATE,
+                Manifest.permission.READ_PHONE_STATE);
         enforceTelephonyFeatureWithException(callingPackage, "getPhoneNumber");
 
         checkPhoneNumberSource(source);
@@ -4003,10 +4007,13 @@ public class SubscriptionManagerService extends ISub.Stub {
     })
     public String getPhoneNumberFromFirstAvailableSource(int subId,
             @NonNull String callingPackage, @Nullable String callingFeatureId) {
+        // Also accept READ_PHONE_STATE for GmsCompat: TS.43 CredManRegistrationManager calls
+        // this during early boot before GmsCompat config is loaded.
         TelephonyPermissions.enforceAnyPermissionGrantedOrCarrierPrivileges(
                 mContext, subId, Binder.getCallingUid(), "getPhoneNumberFromFirstAvailableSource",
                 Manifest.permission.READ_PHONE_NUMBERS,
-                Manifest.permission.READ_PRIVILEGED_PHONE_STATE);
+                Manifest.permission.READ_PRIVILEGED_PHONE_STATE,
+                Manifest.permission.READ_PHONE_STATE);
 
         enforceTelephonyFeatureWithException(callingPackage,
                 "getPhoneNumberFromFirstAvailableSource");
